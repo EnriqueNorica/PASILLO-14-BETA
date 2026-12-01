@@ -5,6 +5,7 @@ Este archivo es una lista para la demostración del equipo. No se inventaron cap
 ## Verificaciones realizadas en esta edición
 
 - Los scripts C# de la versión actual de GitHub se compilaron con el compilador Roslyn incluido en Unity 6000.6.9f1 y las referencias de Unity instaladas: **sin errores de compilación**.
+- El intento de abrir Unity en modo batch no terminó en este entorno: el cliente de licencias/IPC no inicializó y Burst no pudo iniciar su servidor. No se cuenta como prueba de Play Mode; falta abrir la copia actual desde Unity Hub y recorrer los cuatro niveles.
 - Se revisó el flujo de colisiones de los arrojables, el límite de aturdimiento, la cola de alertas, el bloqueo de visión por colisionadores sólidos y la selección de puertas/rutas.
 - El proyecto dibuja escenario y personajes mediante primitivas, con colliders 2D (cajas y círculos); no se encontraron sprites de juego con mallas de polígonos que puedan tener un contorno de importación defectuoso. Se debe inspeccionar visualmente el resultado en Play Mode en la resolución final.
 
