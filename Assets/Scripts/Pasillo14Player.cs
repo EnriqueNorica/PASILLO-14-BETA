@@ -31,9 +31,13 @@ namespace Pasillo14
         private Material[][] solidMaterials = System.Array.Empty<Material[]>();
         private Material[][] ghostMaterials = System.Array.Empty<Material[]>();
         private bool isOccluded;
+        private float lockerHideTimer;
+        private bool hiddenInLocker;
 
         public float StaminaFraction => stamina / MaxStamina;
         public bool IsSprinting => sprinting;
+        public bool IsMoving => moveInput.sqrMagnitude > 0.001f;
+        public bool IsHidden => hiddenInLocker;
         public Vector2 FacingDirection => moveInput.sqrMagnitude > 0.01f ? moveInput : (Vector2)transform.up;
 
         public void Initialize(Pasillo14Game owner, Rigidbody2D rigidbody)
@@ -98,6 +102,15 @@ namespace Pasillo14
 
         private void Update()
         {
+            if (hiddenInLocker)
+            {
+                lockerHideTimer -= Time.deltaTime;
+                if (lockerHideTimer <= 0f) SetHidden(false);
+                moveInput = Vector2.zero;
+                sprintHeld = false;
+                sprinting = false;
+                return;
+            }
             var keyboard = Keyboard.current;
             if (keyboard == null || stopped)
             {
@@ -163,6 +176,7 @@ namespace Pasillo14
         {
             if (body == null)
                 return;
+            if (hiddenInLocker) { body.linearVelocity = Vector2.zero; return; }
 
             Vector2 targetVelocity = moveInput * (sprinting ? RunSpeed : WalkSpeed);
             float rate = moveInput.sqrMagnitude > 0.001f ? Acceleration : Braking;
@@ -197,6 +211,17 @@ namespace Pasillo14
             sprinting = false;
             if (body != null)
                 body.linearVelocity = Vector2.zero;
+        }
+
+        public void SetHidden(bool hidden)
+        {
+            if (hiddenInLocker == hidden) return;
+            hiddenInLocker = hidden;
+            if (hidden) lockerHideTimer = 10f;
+            foreach (Renderer renderer in visualRenderers)
+                if (renderer != null) renderer.enabled = !hidden;
+            if (body != null) body.linearVelocity = Vector2.zero;
+            moveInput = Vector2.zero;
         }
 
         public static bool RestartPressed()

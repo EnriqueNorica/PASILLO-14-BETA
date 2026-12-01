@@ -95,6 +95,15 @@ namespace Pasillo14
                 if (!tense && beat % 4 == 2 && note >= 0)
                     AddNote(samples, beat * beatSeconds + beatSeconds * 0.5f, beatSeconds * 0.34f,
                         note + 12, 0.055f, false);
+
+                if (tense)
+                {
+                    // Original syncopated chase groove: low thump, dry snare and off-beat stabs.
+                    AddPercussion(samples, beat * beatSeconds, beat % 4 == 0 ? 0 : beat % 4 == 2 ? 1 : 2);
+                    if (beat % 2 == 1 && note >= 0)
+                        AddNote(samples, beat * beatSeconds + beatSeconds * 0.5f,
+                            beatSeconds * 0.20f, note + 7, 0.065f, true);
+                }
             }
 
             float peak = 0f;
@@ -104,6 +113,23 @@ namespace Pasillo14
             var clip = AudioClip.Create(clipName, sampleCount, 1, SampleRate, false);
             clip.SetData(samples, 0);
             return clip;
+        }
+
+        private static void AddPercussion(float[] target, float startSeconds, int voice)
+        {
+            int start = Mathf.FloorToInt(startSeconds * SampleRate);
+            float duration = voice == 0 ? .16f : voice == 1 ? .12f : .055f;
+            int length = Mathf.Min(target.Length - start, Mathf.CeilToInt(duration * SampleRate));
+            for (int i = 0; i < length; i++)
+            {
+                float t = i / (float)SampleRate;
+                float envelope = Mathf.Exp(-t * (voice == 0 ? 24f : voice == 1 ? 35f : 70f));
+                float noise = Mathf.Sin((start + i) * 12.9898f) * .5f + Mathf.Sin((start + i) * 78.233f) * .25f;
+                float sample = voice == 0
+                    ? Mathf.Sin(2f * Mathf.PI * (92f - 42f * t / duration) * t) * envelope
+                    : noise * envelope;
+                target[start + i] += sample * (voice == 2 ? .025f : .055f);
+            }
         }
 
         private static void AddNote(float[] target, float startSeconds, float durationSeconds, int midiNote, float amplitude, bool tense)

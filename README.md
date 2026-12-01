@@ -1,42 +1,58 @@
 # PASILLO 14 — videojuego escolar 2.5D
 
-Videojuego de movimiento y colisiones 2D con cámara isométrica y modelos volumétricos. El Estudiante recoge libros en las aulas y los entrega a sus compañeros antes de que termine el tiempo, mientras evita a La Profesora. El escenario usa como referencia visual las diapositivas 6, 8, 10 y 14 de la presentación: paredes amarillas con zoclo verde, casilleros verdes, puertas y pupitres de madera, pisos claros y personajes animales con uniformes de colores.
+Juego de sigilo y entregas hecho en Unity. El Estudiante busca libros en las aulas y los entrega a tres compañeros mientras evita a La Profesora. La escena combina movimiento y colisiones 2D con modelos volumétricos sencillos y cámara isométrica.
 
 ## Requisitos
 
-- Unity **6000.6.9f1**
-- Universal Render Pipeline e Input System incluidos en el proyecto.
+- Unity **6000.6.9f1**.
+- Paquetes incluidos por Unity: Universal Render Pipeline e Input System (revisar `Packages/manifest.json`).
+- Windows recomendado para probar la escena como se configuró en el equipo del proyecto.
 
-## Abrir y jugar
+## Abrir y ejecutar
 
-1. Clona este repositorio:
-   ```bash
-   git clone https://github.com/EnriqueNorica/PASILLO-14-BETA.git
-   ```
-2. En Unity Hub, agrega la carpeta clonada y ábrela con la versión indicada.
-3. Abre `Assets/Scenes/SampleScene.unity` y presiona **Play**.
-4. Inicia desde el menú principal. En **Configuración** puedes reasignar movimiento, correr y entregar libros; también puedes ajustar música y volumen general.
-5. Las puertas se abren al acercarse el jugador, un compañero o La Profesora y se cierran al pasar. Cada hoja está anclada a la jamba izquierda y gira hacia el lado de quien cruza.
-6. Recoge los **9 libros** y entrégaselos a Ana (2), Luis (3) y Sofía (4): acércate y pulsa la tecla configurada o usa el botón **Entregar tarea**.
-7. Recoge los tres balones brillantes y pulsa **Q** para lanzarlos hacia La Profesora. Cada impacto la aturde durante al menos cinco segundos; los balones no cuentan como libros.
-8. Vigila el puntaje y el temporizador. Si te atrapa La Profesora aparecerá **Game Over**, con opciones para reintentar o volver al menú.
+1. Clona `https://github.com/EnriqueNorica/PASILLO-14-BETA.git`.
+2. Agrega la carpeta a Unity Hub y ábrela con Unity 6000.6.9f1.
+3. Abre `Assets/Scenes/SampleScene.unity` y pulsa **Play**.
+4. En el menú elige **Iniciar juego**. La escuela se genera al comenzar la partida.
 
-## Mecánicas
+Si Unity vuelve a importar paquetes, espera a que termine antes de abrir la escena. Si aparece un error de compilación, revisa que el editor sea 6000.6.9f1 y que la restauración de paquetes haya terminado. No se necesita descargar música ni modelos externos.
 
-- El Estudiante camina a 2.8 unidades/s y corre a 4.8 unidades/s. La Profesora persigue a 3.4 unidades/s y patrulla a 1.55 unidades/s.
-- La estamina limita la carrera, se recupera al caminar o detenerse y se muestra con porcentaje y colores que cambian de turquesa/verde a naranja/rojo.
-- Los balones tienen brillo y movimiento de espera; al lanzarlos dejan una estela luminosa y generan destellos al impactar. La profesora muestra indicadores giratorios mientras está aturdida.
-- Las puertas tienen una bisagra fija y un recorrido de apertura limitado; el sensor las mantiene abiertas mientras pasa una persona.
-- La Profesora comienza en una zona alejada del pasillo y hace rondas aleatorias. Solo persigue cuando ve al Estudiante en un radio corto de 5.5 unidades.
-- Cuando una pared tapa al Estudiante desde la cámara del juego, su modelo se vuelve translúcido para conservarlo visible.
-- Los pasillos y las aulas tienen más espacio libre entre pupitres y rutas de acceso despejadas hacia las puertas.
-- La escena combina movimiento y colisiones 2D con geometría 3D sencilla generada al iniciar Play.
-- El menú toma la portada del PDF como fondo. La música de menú, partida, persecución y Game Over se sintetiza de forma procedural al iniciar; no depende de archivos de audio externos.
+## Controles
 
-## Estructura
+| Acción | Control inicial | Configurable |
+|---|---|---|
+| Moverse | WASD o flechas | Sí |
+| Correr | Shift izquierdo | Sí; consume estamina |
+| Entregar libros | E o botón **Entregar tarea** | Sí para teclado |
+| Esconderse/salir del casillero azul | E al estar junto al casillero | Usa la misma tecla de interacción |
+| Lanzar el último objeto recogido | Q | En esta versión, Q es fijo |
+| Pausar/volver al menú | Esc o botón en pantalla | — |
 
-- `Assets/Scripts/`: entorno escolar, movimiento configurable, estamina, puertas automáticas, estudiantes NPC, profesora, música procedural, libros, puntaje, temporizador, menús y HUD.
-- `Assets/Scenes/SampleScene.unity`: escena incluida en la configuración de compilación.
-- `Packages/manifest.json` y `packages-lock.json`: dependencias y versiones del proyecto.
+## Mecánicas y niveles
 
-El escenario se construye al iniciar Play; las carpetas de caché del editor (como `Library` y `Temp`) están excluidas por `.gitignore`.
+- Cada etapa requiere recoger nueve libros y entregar 2 a Ana, 3 a Luis y 4 a Sofía. Se muestran reloj, puntaje y estamina.
+- La campaña tiene cuatro etapas: día, atardecer, noche y jefa final. Conservan el plano escolar para que la dificultad sea comparable; cambian iluminación, color, tiempo disponible y velocidad de La Profesora.
+- La Profesora patrulla los pasillos, entra en aulas y solo detecta dentro de un cono de 4.8 unidades sin atravesar colisionadores sólidos. Su velocidad normal es 3.05 unidades/s; el nivel final sube a 3.55, aún por debajo de la carrera del estudiante (4.8).
+- Hay bolas de papel arrugado y botellas vacías lima y azul. Se recogen y se lanzan hacia donde mira el jugador. Un impacto aturde a La Profesora hasta cinco segundos; los impactos repetidos no amplían ese límite.
+- Hay un casillero azul de escondite por aula. Se puede usar hasta diez segundos y tiene veinte segundos de recarga.
+- Las animaciones procedurales cubren idle, caminar, correr, recoger, aturdimiento y la reacción al ser atrapado. Las puertas escolares abren desde una bisagra y vuelven a cerrar al pasar.
+- El menú, juego, persecución y Game Over usan pistas originales sintetizadas durante la ejecución. La persecución tiene ritmo sincopado y percusión creada por código; usa el tema citado como referencia de energía, sin copiar su melodía ni sus grabaciones. [The WereCleaner Soundtrack](https://store.steampowered.com/app/3461070/The_WereCleaner_Soundtrack/).
+
+## Estructuras de datos del curso
+
+Las estructuras no son ejemplos aislados: participan en el nivel, inventario, patrullaje, rutas o puntuación. La tabla explica su mecánica y la ruta de código para demostrarlas: [docs/ESTRUCTURAS_DE_DATOS.md](docs/ESTRUCTURAS_DE_DATOS.md).
+
+## Equipo, historial y evidencias
+
+- El historial de GitHub conserva commits, ramas y cambios del proyecto; consulta la pestaña **Commits** del repositorio.
+- Los autores visibles del historial y las aportaciones identificables están documentados en [docs/EQUIPO.md](docs/EQUIPO.md). La lista completa del equipo debe confirmarse con el grupo antes de la entrega.
+- [GDD del juego](docs/GDD.md) y [plan de evidencias y pruebas](docs/EVIDENCIAS.md). El video de demostración y la evidencia capturada en Unity quedan pendientes de agregarse cuando el equipo los produzca; no se presentan como ya realizados.
+
+## Organización
+
+- `Assets/Scripts/`: generación de escuela, personajes, físicas, enemigos, inventario, menús y música procedural.
+- `Assets/Scenes/SampleScene.unity`: escena para abrir y ejecutar.
+- `Packages/manifest.json`: dependencias del proyecto.
+- `docs/`: GDD, mapa de estructuras, equipo e instrucciones para preparar evidencias.
+
+La escuela se construye durante la ejecución; `Library/` y `Temp/` son cachés locales y no forman parte del repositorio.
