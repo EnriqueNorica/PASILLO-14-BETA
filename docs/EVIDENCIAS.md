@@ -5,7 +5,9 @@ Este archivo es una lista para la demostración del equipo. No se inventaron cap
 ## Verificaciones realizadas en esta edición
 
 - Los scripts C# de la versión actual de GitHub se compilaron con el compilador Roslyn incluido en Unity 6000.6.9f1 y las referencias de Unity instaladas: **sin errores de compilación**.
+- Se corrigió el error que aparece en la captura: `PlayerPrefs.HasKey` ya no se ejecuta al construir `Pasillo14CourseStructures`; se carga el récord desde `Pasillo14Game.Start`. La excepción de Unity y el `NullReferenceException` en `StartGame` eran una cadena del mismo fallo. Los scripts de la copia local actualizada compilaron sin errores después del arreglo.
 - El intento de abrir Unity en modo batch no terminó en este entorno: el cliente de licencias/IPC no inicializó y Burst no pudo iniciar su servidor. No se cuenta como prueba de Play Mode; falta abrir la copia actual desde Unity Hub y recorrer los cuatro niveles.
+- La captura también muestra un error de tipo de asset dentro del paquete integrado de URP/ProbeVolume. Se debe revisar de nuevo después de que termine la indexación/importación de Unity; la compilación C# no valida ese error del importador.
 - Se revisó el flujo de colisiones de los arrojables, el límite de aturdimiento, la cola de alertas, el bloqueo de visión por colisionadores sólidos y la selección de puertas/rutas.
 - El proyecto dibuja escenario y personajes mediante primitivas, con colliders 2D (cajas y círculos); no se encontraron sprites de juego con mallas de polígonos que puedan tener un contorno de importación defectuoso. Se debe inspeccionar visualmente el resultado en Play Mode en la resolución final.
 

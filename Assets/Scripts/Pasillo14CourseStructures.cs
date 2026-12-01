@@ -22,6 +22,7 @@ namespace Pasillo14
         private readonly Dictionary<int, List<int>> schoolGraph = new Dictionary<int, List<int>>();
         private LinkedListNode<Pasillo14Level>? currentLevel;
         private readonly Pasillo14ScoreTree scores = new Pasillo14ScoreTree();
+        private bool savedScoreLoaded;
 
         public Pasillo14CourseStructures()
         {
@@ -39,6 +40,12 @@ namespace Pasillo14
             schoolGraph[0] = new List<int> { 1, 2, 3, 4, 5, 6 };
             for (int room = 1; room <= 6; room++) schoolGraph[room] = new List<int> { 0 };
             patrol.Add(new Vector2(-9f, 0f)); patrol.Add(Vector2.zero); patrol.Add(new Vector2(9f, 0f));
+        }
+
+        public void LoadSavedScore()
+        {
+            if (savedScoreLoaded) return;
+            savedScoreLoaded = true;
             if (PlayerPrefs.HasKey("P14_HighScore")) scores.Insert(PlayerPrefs.GetInt("P14_HighScore"));
         }
 
