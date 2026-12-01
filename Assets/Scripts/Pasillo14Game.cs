@@ -88,6 +88,7 @@ namespace Pasillo14
 
         private void Start()
         {
+            course.LoadSavedScore();
             LoadPreferences();
             titleTexture = Resources.Load<Texture2D>("Pasillo14Title");
             audioManager = gameObject.AddComponent<Pasillo14Audio>();
