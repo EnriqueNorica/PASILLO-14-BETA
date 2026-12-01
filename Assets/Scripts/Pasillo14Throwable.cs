@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Pasillo14
 {
     /// <summary>Collectible ball and short-lived projectile used to stun the teacher.</summary>
-    [RequireComponent(typeof(Collider2D))]
+    [RequireComponent(typeof(CircleCollider2D))]
     public sealed class Pasillo14Throwable : MonoBehaviour
     {
         private const float ProjectileSpeed = 10f;
@@ -12,6 +12,7 @@ namespace Pasillo14
         private Pasillo14Game? game;
         private Rigidbody2D? body;
         private bool isProjectile;
+        private bool spent;
         private float lifetime;
         private Vector3 startPosition;
         private float phase;
@@ -48,7 +49,10 @@ namespace Pasillo14
                 lifetime -= Time.deltaTime;
                 transform.Rotate(360f * Time.deltaTime, 0f, 540f * Time.deltaTime, Space.Self);
                 if (lifetime <= 0f)
+                {
+                    spent = true;
                     Destroy(gameObject);
+                }
                 return;
             }
 
@@ -58,10 +62,13 @@ namespace Pasillo14
 
         private void OnTriggerEnter2D(Collider2D other)
         {
+            if (spent)
+                return;
             if (!isProjectile)
             {
                 if (other.GetComponent<Pasillo14Player>() != null)
                 {
+                    spent = true;
                     game?.AddThrowable();
                     Destroy(gameObject);
                 }
@@ -71,6 +78,7 @@ namespace Pasillo14
             var enemy = other.GetComponent<Pasillo14Enemy>();
             if (enemy != null)
             {
+                spent = true;
                 game?.StunTeacher();
                 CreateImpactBurst();
                 Destroy(gameObject);
@@ -79,6 +87,7 @@ namespace Pasillo14
 
             if (!other.isTrigger)
             {
+                spent = true;
                 CreateImpactBurst();
                 Destroy(gameObject);
             }
