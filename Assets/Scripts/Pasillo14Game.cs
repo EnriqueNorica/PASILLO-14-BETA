@@ -60,6 +60,7 @@ namespace Pasillo14
         public Key SprintKey => sprintKey;
         public Key DeliverKey => deliverKey;
         public bool SprintButtonToggled => sprintButtonToggled;
+        public bool GameplayActive => screenState == ScreenState.Playing;
         public bool IsPlayerHidden => player != null && player.IsHidden;
         public float TeacherSpeed => course.Level.FinalBoss ? 3.55f : 3.05f;
 

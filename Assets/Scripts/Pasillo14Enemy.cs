@@ -50,6 +50,11 @@ namespace Pasillo14
 
         private void Update()
         {
+            if (game != null && !game.GameplayActive)
+            {
+                if (body != null) body.linearVelocity = Vector2.zero;
+                return;
+            }
             if (stunTimer > 0f)
             {
                 stunTimer = Mathf.Max(0f, stunTimer - Time.deltaTime);
@@ -144,6 +149,11 @@ namespace Pasillo14
 
         private void FixedUpdate()
         {
+            if (game != null && !game.GameplayActive)
+            {
+                if (body != null) body.linearVelocity = Vector2.zero;
+                return;
+            }
             if (body != null && stunTimer > 0f)
             {
                 body.linearVelocity = Vector2.zero;

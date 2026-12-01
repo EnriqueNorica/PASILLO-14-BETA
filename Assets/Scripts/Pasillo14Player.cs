@@ -102,6 +102,13 @@ namespace Pasillo14
 
         private void Update()
         {
+            if (game != null && !game.GameplayActive)
+            {
+                moveInput = Vector2.zero;
+                sprintHeld = false;
+                sprinting = false;
+                return;
+            }
             if (hiddenInLocker)
             {
                 lockerHideTimer -= Time.deltaTime;
@@ -176,6 +183,7 @@ namespace Pasillo14
         {
             if (body == null)
                 return;
+            if (game != null && !game.GameplayActive) { body.linearVelocity = Vector2.zero; return; }
             if (hiddenInLocker) { body.linearVelocity = Vector2.zero; return; }
 
             Vector2 targetVelocity = moveInput * (sprinting ? RunSpeed : WalkSpeed);
