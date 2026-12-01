@@ -23,8 +23,12 @@ namespace Pasillo14
         private float searchTimer;
         private float patrolWaitTimer;
         private bool chasing;
+        private float stunTimer;
+        private GameObject? stunIndicator;
+        private readonly System.Collections.Generic.List<Material> stunMaterials = new System.Collections.Generic.List<Material>();
 
         public bool IsChasing => chasing;
+        public bool IsStunned => stunTimer > 0f;
 
         public void Initialize(Pasillo14Game owner, Pasillo14Player? target, Rigidbody2D rigidbody)
         {
@@ -33,6 +37,7 @@ namespace Pasillo14
             body = rigidbody;
             ownCollider = GetComponent<Collider2D>();
             patrolTarget = body.position;
+            CreateStunIndicator();
             PickPatrolTarget();
 
             if (player != null)
@@ -45,6 +50,21 @@ namespace Pasillo14
 
         private void Update()
         {
+            if (stunTimer > 0f)
+            {
+                stunTimer = Mathf.Max(0f, stunTimer - Time.deltaTime);
+                if (body != null)
+                    body.linearVelocity = Vector2.zero;
+                if (stunIndicator != null)
+                {
+                    stunIndicator.SetActive(stunTimer > 0f);
+                    stunIndicator.transform.Rotate(0f, 0f, 90f * Time.deltaTime, Space.Self);
+                }
+                return;
+            }
+
+            if (stunIndicator != null && stunIndicator.activeSelf)
+                stunIndicator.SetActive(false);
             if (player == null || game == null)
                 return;
 
@@ -111,6 +131,11 @@ namespace Pasillo14
 
         private void FixedUpdate()
         {
+            if (body != null && stunTimer > 0f)
+            {
+                body.linearVelocity = Vector2.zero;
+                return;
+            }
             if (body == null || player == null)
                 return;
 
@@ -139,6 +164,57 @@ namespace Pasillo14
             Vector2 direction = offset.normalized;
             Face(direction);
             body.MovePosition(current + direction * (speed * Time.fixedDeltaTime));
+        }
+
+        public void Stun(float duration = 5f)
+        {
+            stunTimer = Mathf.Max(stunTimer, Mathf.Max(5f, duration));
+            chasing = false;
+            patrolWaitTimer = stunTimer;
+            if (body != null)
+                body.linearVelocity = Vector2.zero;
+            if (stunIndicator != null)
+                stunIndicator.SetActive(true);
+        }
+
+        private void CreateStunIndicator()
+        {
+            stunIndicator = new GameObject("Destellos de aturdimiento");
+            stunIndicator.transform.SetParent(transform, false);
+            stunIndicator.transform.localPosition = new Vector3(0f, 0.04f, 1.86f);
+            for (int i = 0; i < 3; i++)
+            {
+                var orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                orb.name = "Destello";
+                orb.transform.SetParent(stunIndicator.transform, false);
+                float angle = i * Mathf.PI * 2f / 3f;
+                orb.transform.localPosition = new Vector3(Mathf.Cos(angle) * 0.34f, Mathf.Sin(angle) * 0.22f, 0f);
+                orb.transform.localScale = Vector3.one * 0.15f;
+                var collider = orb.GetComponent<Collider>();
+                if (collider != null)
+                    collider.enabled = false;
+                var renderer = orb.GetComponent<Renderer>();
+                if (renderer != null)
+                {
+                    var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                    if (shader != null)
+                    {
+                        var material = new Material(shader) { color = new Color(1f, 0.82f, 0.16f) };
+                        if (material.HasProperty("_BaseColor"))
+                            material.SetColor("_BaseColor", new Color(1f, 0.82f, 0.16f));
+                        renderer.sharedMaterial = material;
+                        stunMaterials.Add(material);
+                    }
+                }
+            }
+            stunIndicator.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Material material in stunMaterials)
+                if (material != null)
+                    Destroy(material);
         }
 
         private void PickPatrolTarget()
