@@ -18,12 +18,14 @@ Videojuego de movimiento y colisiones 2D con cámara isométrica y modelos volum
 4. Inicia desde el menú principal. En **Configuración** puedes reasignar movimiento, correr y entregar libros; también puedes ajustar música y volumen general.
 5. Las puertas se abren al acercarse el jugador, un compañero o La Profesora y se cierran al pasar. Cada hoja está anclada a la jamba izquierda y gira hacia el lado de quien cruza.
 6. Recoge los **9 libros** y entrégaselos a Ana (2), Luis (3) y Sofía (4): acércate y pulsa la tecla configurada o usa el botón **Entregar tarea**.
-7. Vigila el puntaje y el temporizador. Si te atrapa La Profesora aparecerá **Game Over**, con opciones para reintentar o volver al menú.
+7. Recoge los tres balones brillantes y pulsa **Q** para lanzarlos hacia La Profesora. Cada impacto la aturde durante al menos cinco segundos; los balones no cuentan como libros.
+8. Vigila el puntaje y el temporizador. Si te atrapa La Profesora aparecerá **Game Over**, con opciones para reintentar o volver al menú.
 
 ## Mecánicas
 
 - El Estudiante camina a 2.8 unidades/s y corre a 4.8 unidades/s. La Profesora persigue a 3.4 unidades/s y patrulla a 1.55 unidades/s.
 - La estamina limita la carrera, se recupera al caminar o detenerse y se muestra con porcentaje y colores que cambian de turquesa/verde a naranja/rojo.
+- Los balones tienen brillo y movimiento de espera; al lanzarlos dejan una estela luminosa y generan destellos al impactar. La profesora muestra indicadores giratorios mientras está aturdida.
 - Las puertas tienen una bisagra fija y un recorrido de apertura limitado; el sensor las mantiene abiertas mientras pasa una persona.
 - La Profesora comienza en una zona alejada del pasillo y hace rondas aleatorias. Solo persigue cuando ve al Estudiante en un radio corto de 5.5 unidades.
 - Cuando una pared tapa al Estudiante desde la cámara del juego, su modelo se vuelve translúcido para conservarlo visible.
