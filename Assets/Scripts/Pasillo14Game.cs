@@ -102,7 +102,7 @@ namespace Pasillo14
             SetupCamera();
 
             CreateBlock("Piso de la escuela", Vector2.zero, new Vector2(RoomWidth, RoomDepth),
-                new Color(0.72f, 0.78f, 0.57f), -10, false);
+                course.Level.Floor, -10, false);
             CreateFloorTiles();
             CreateOuterWalls();
             CreateClassroomPartitions(HallHalfHeight, true);
@@ -186,7 +186,7 @@ namespace Pasillo14
 
         private void CreateFloorTiles()
         {
-            var seamColor = new Color(0.59f, 0.68f, 0.48f);
+            var seamColor = Color.Lerp(course.Level.Floor, Color.white, 0.12f);
             for (float x = -11f; x <= 11f; x += 1f)
                 CreateVisualBox(transform, "Junta de piso", new Vector3(x, 0f, 0.005f),
                     new Vector3(0.025f, RoomDepth - 0.25f, 0.025f), seamColor);
@@ -197,8 +197,8 @@ namespace Pasillo14
 
         private void CreateOuterWalls()
         {
-            var wall = new Color(0.91f, 0.68f, 0.18f);
-            var baseboard = new Color(0.16f, 0.43f, 0.28f);
+            var wall = course.Level.Wall;
+            var baseboard = course.Level.Accent;
             CreateBlock("Muro norte", new Vector2(0f, RoomHalfDepth - 0.15f), new Vector2(RoomWidth, 0.35f), wall, 2, true);
             CreateBlock("Muro sur", new Vector2(0f, -RoomHalfDepth + 0.15f), new Vector2(RoomWidth, 0.35f), wall, 2, true);
             CreateBlock("Muro oeste", new Vector2(-RoomHalfWidth + 0.15f, 0f), new Vector2(0.35f, RoomDepth), wall, 2, true);
@@ -249,9 +249,9 @@ namespace Pasillo14
         {
             var floorColors = new[]
             {
-                new Color(0.84f, 0.85f, 0.63f),
-                new Color(0.74f, 0.83f, 0.63f),
-                new Color(0.88f, 0.79f, 0.54f)
+                Color.Lerp(course.Level.Floor, Color.white, .14f),
+                Color.Lerp(course.Level.Floor, new Color(.80f,.91f,.70f), .18f),
+                Color.Lerp(course.Level.Floor, new Color(.96f,.77f,.47f), .16f)
             };
 
             for (int i = 0; i < 3; i++)
@@ -1233,8 +1233,8 @@ namespace Pasillo14
             GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             GUIStyle subtitle = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, wordWrap = true };
             GUI.Label(new Rect(x, Screen.height * 0.13f, width, 54f), "PASILLO 14", title);
-            GUI.Label(new Rect(x + 12f, Screen.height * 0.22f, width - 24f, 48f), "Recoge los libros. Ayuda a tus compañeros. Evita a La Profesora.", subtitle);
-            float y = Screen.height * 0.36f;
+            GUI.Label(new Rect(x + 12f, Screen.height * 0.22f, width - 24f, 56f), "Campaña de cuatro niveles: día, atardecer, noche y jefa final. Q lanza; E te esconde.", subtitle);
+            float y = Screen.height * 0.38f;
             if (MenuButton("INICIAR JUEGO", x + width * 0.15f, y, width * 0.70f, 48f)) StartGame();
             if (MenuButton("CONFIGURACIÓN", x + width * 0.15f, y + 62f, width * 0.70f, 44f))
             {
@@ -1293,8 +1293,8 @@ namespace Pasillo14
             float x = Screen.width * 0.32f;
             float width = Screen.width * 0.36f;
             GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 40, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(x, Screen.height * 0.27f, width, 58f), won ? "¡TAREA ENTREGADA!" : "GAME OVER", title);
-            string endMessage = won ? "Tus compañeros recibieron sus libros." : timeoutLoss ? "Se acabó el tiempo." : "La Profesora te atrapó.";
+            GUI.Label(new Rect(x, Screen.height * 0.27f, width, 58f), won ? "¡CAMPAÑA COMPLETA!" : "GAME OVER", title);
+            string endMessage = won ? "Superaste el día, el atardecer, la noche y a La Profesora." : timeoutLoss ? "Se acabó el tiempo." : "La Profesora te atrapó.";
             GUI.Label(new Rect(x, Screen.height * 0.39f, width, 38f), endMessage, new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter });
             GUI.Label(new Rect(x, Screen.height * 0.45f, width, 30f), $"Puntaje: {score}     Récord: {course.HighScore}", new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter });
             float y = Screen.height * 0.52f;
