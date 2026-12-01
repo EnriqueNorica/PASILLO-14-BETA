@@ -22,6 +22,7 @@ namespace Pasillo14
         private int booksCollected;
         private int booksDelivered;
         private int bookInventory;
+        private int throwableCount;
         private int score;
         private int studentsServed;
         private float timeRemaining;
@@ -106,6 +107,9 @@ namespace Pasillo14
             CreateCollectible(new Vector2(2f, -6.3f), new Color(0.78f, 0.24f, 0.49f));
             CreateCollectible(new Vector2(6f, 9f), new Color(0.08f, 0.48f, 0.62f));
             CreateCollectible(new Vector2(10f, -9f), new Color(0.88f, 0.44f, 0.12f));
+            CreateThrowablePickup(new Vector2(-8f, 5.5f));
+            CreateThrowablePickup(new Vector2(0f, -5.5f));
+            CreateThrowablePickup(new Vector2(8f, 5.5f));
         }
 
         private static Vector2 GetDistantHallwaySpawn(Vector2 playerPosition)
@@ -133,7 +137,9 @@ namespace Pasillo14
             }
 
             camera.orthographic = false;
-            camera.fieldOfView = 48f;
+            camera.fieldOfView = 44f;
+            camera.allowHDR = true;
+            camera.allowMSAA = true;
             camera.transform.position = new Vector3(8f, -9f, 13f);
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.34f, 0.54f, 0.79f);
@@ -144,7 +150,7 @@ namespace Pasillo14
 
         private void EnsureLighting()
         {
-            RenderSettings.ambientLight = new Color(0.63f, 0.67f, 0.72f);
+            RenderSettings.ambientLight = new Color(0.70f, 0.74f, 0.80f);
             if (FindAnyObjectByType<Light>() != null)
                 return;
 
@@ -690,6 +696,82 @@ namespace Pasillo14
             exit.AddComponent<Pasillo14Exit>();
         }
 
+        public void AddThrowable()
+        {
+            if (hasWon || wasCaught)
+                return;
+            throwableCount++;
+            message = $"Balón recogido. Balones disponibles: {throwableCount}. Pulsa Q para lanzarlo.";
+        }
+
+        public bool TryThrowThrowable(Vector2 direction)
+        {
+            if (screenState != ScreenState.Playing || player == null || throwableCount <= 0)
+            {
+                if (throwableCount <= 0)
+                    message = "No tienes balones. Busca los que brillan en el pasillo.";
+                return false;
+            }
+
+            if (direction.sqrMagnitude < 0.01f)
+                direction = player.FacingDirection;
+            direction.Normalize();
+
+            var projectile = new GameObject("Balón arrojado");
+            projectile.transform.SetParent(transform);
+            projectile.transform.position = player.transform.position + (Vector3)(direction * 0.72f) + Vector3.forward * 0.38f;
+            CreateVisualSphere(projectile.transform, "Balón azul", Vector3.zero,
+                new Vector3(0.42f, 0.42f, 0.42f), new Color(0.14f, 0.82f, 1f));
+            CreateVisualSphere(projectile.transform, "Panel blanco", new Vector3(0.13f, -0.10f, 0.11f),
+                new Vector3(0.15f, 0.15f, 0.15f), new Color(0.96f, 0.97f, 0.92f));
+            var trail = projectile.AddComponent<TrailRenderer>();
+            trail.time = 0.20f;
+            trail.startWidth = 0.16f;
+            trail.endWidth = 0f;
+            trail.sharedMaterial = GetMaterial(new Color(0.20f, 0.82f, 1f, 0.75f));
+            trail.startColor = new Color(0.40f, 0.95f, 1f, 0.88f);
+            trail.endColor = new Color(0.18f, 0.72f, 1f, 0f);
+            trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            trail.receiveShadows = false;
+            var projectileCollider = projectile.AddComponent<CircleCollider2D>();
+            projectileCollider.radius = 0.25f;
+            projectileCollider.isTrigger = true;
+            var ball = projectile.AddComponent<Pasillo14Throwable>();
+            var playerCollider = player.GetComponent<Collider2D>();
+            ball.InitializeProjectile(this, direction, playerCollider);
+            throwableCount--;
+            message = $"¡Balón lanzado! Te quedan {throwableCount}.";
+            return true;
+        }
+
+        public void StunTeacher()
+        {
+            if (teacher == null || hasWon || wasCaught)
+                return;
+            teacher.Stun(5f);
+            message = "¡Impacto! La profesora quedó aturdida durante 5 segundos.";
+            audioManager?.PlayUiSound();
+        }
+
+        private void CreateThrowablePickup(Vector2 position)
+        {
+            var pickup = new GameObject("Balón brillante");
+            pickup.transform.SetParent(transform);
+            pickup.transform.position = new Vector3(position.x, position.y, 0.16f);
+            CreateVisualSphere(pickup.transform, "Balón turquesa", Vector3.zero,
+                new Vector3(0.55f, 0.55f, 0.55f), new Color(0.08f, 0.78f, 0.88f));
+            CreateVisualSphere(pickup.transform, "Panel blanco izquierdo", new Vector3(-0.12f, 0.10f, 0.12f),
+                new Vector3(0.18f, 0.12f, 0.12f), new Color(0.97f, 0.96f, 0.86f));
+            CreateVisualSphere(pickup.transform, "Panel blanco derecho", new Vector3(0.12f, -0.10f, -0.12f),
+                new Vector3(0.18f, 0.12f, 0.12f), new Color(0.97f, 0.96f, 0.86f));
+            CreateVisualSphere(pickup.transform, "Halo del balón", new Vector3(0f, 0f, -0.12f),
+                new Vector3(0.78f, 0.78f, 0.06f), new Color(0.28f, 0.88f, 1f));
+            var collider = pickup.AddComponent<CircleCollider2D>();
+            collider.radius = 0.42f;
+            collider.isTrigger = true;
+            pickup.AddComponent<Pasillo14Throwable>().InitializePickup(this);
+        }
+
         public void CollectItem()
         {
             if (hasWon || wasCaught)
@@ -825,6 +907,8 @@ namespace Pasillo14
 
             if (Keyboard.current != null && Keyboard.current[deliverKey].wasPressedThisFrame)
                 DeliverToNearbyStudent();
+            if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame && player != null)
+                TryThrowThrowable(player.FacingDirection);
             if (screenState != ScreenState.Playing)
                 return;
 
@@ -854,6 +938,7 @@ namespace Pasillo14
             booksCollected = 0;
             booksDelivered = 0;
             bookInventory = 0;
+            throwableCount = 0;
             score = 0;
             studentsServed = 0;
             hasWon = false;
@@ -1010,7 +1095,7 @@ namespace Pasillo14
             GUI.Label(new Rect(330f, 69f, 95f, 22f), $"{staminaPercent}%");
             GUI.Label(new Rect(30f, 95f, 500f, 22f), message);
             GUI.Label(new Rect(30f, 121f, 500f, 20f), $"Mover: {moveUpKey}/{moveLeftKey}/{moveDownKey}/{moveRightKey}    Correr: {sprintKey}");
-            GUI.Label(new Rect(30f, 145f, 300f, 20f), $"Acércate a un compañero y pulsa {deliverKey} para entregar.");
+            GUI.Label(new Rect(30f, 145f, 300f, 20f), $"Entregar: {deliverKey}   Lanzar balón: Q ({throwableCount})");
             if (GUI.Button(new Rect(340f, 140f, 190f, 30f), "ENTREGAR TAREA"))
                 DeliverToNearbyStudent();
             string deliveryStatus = "";
