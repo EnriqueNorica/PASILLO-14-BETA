@@ -74,7 +74,7 @@ namespace Pasillo14
                 return;
             }
 
-            if (game.TryConsumeTeacherAlert(out Vector2 alertPosition))
+            if (game.TryConsumeTeacherAlert(out Vector2 alertPosition) && Vector2.Distance(transform.position, alertPosition) <= 7.5f)
             {
                 chasing = true;
                 lastSeenPosition = alertPosition;
