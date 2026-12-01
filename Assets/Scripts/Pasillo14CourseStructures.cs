@@ -25,10 +25,14 @@ namespace Pasillo14
 
         public Pasillo14CourseStructures()
         {
-            campaign.AddLast(new Pasillo14Level("Día", new Color(0.34f, 0.54f, 0.79f), new Color(1f, 0.91f, 0.78f), 240f, false));
-            campaign.AddLast(new Pasillo14Level("Atardecer", new Color(0.78f, 0.38f, 0.22f), new Color(1f, 0.68f, 0.44f), 220f, false));
-            campaign.AddLast(new Pasillo14Level("Noche", new Color(0.09f, 0.12f, 0.28f), new Color(0.46f, 0.55f, 0.84f), 200f, false));
-            campaign.AddLast(new Pasillo14Level("Jefa final", new Color(0.21f, 0.04f, 0.08f), new Color(0.92f, 0.25f, 0.15f), 180f, true));
+            campaign.AddLast(new Pasillo14Level("Día", new Color(0.34f, 0.54f, 0.79f), new Color(1f, 0.91f, 0.78f),
+                new Color(.72f,.78f,.57f), new Color(.91f,.68f,.18f), new Color(.16f,.43f,.28f), 240f, false));
+            campaign.AddLast(new Pasillo14Level("Atardecer", new Color(.78f,.38f,.22f), new Color(1f,.68f,.44f),
+                new Color(.78f,.58f,.39f), new Color(.78f,.39f,.17f), new Color(.38f,.22f,.15f), 220f, false));
+            campaign.AddLast(new Pasillo14Level("Noche", new Color(.09f,.12f,.28f), new Color(.46f,.55f,.84f),
+                new Color(.33f,.38f,.52f), new Color(.40f,.43f,.59f), new Color(.12f,.30f,.36f), 200f, false));
+            campaign.AddLast(new Pasillo14Level("Jefa final", new Color(.21f,.04f,.08f), new Color(.92f,.25f,.15f),
+                new Color(.48f,.23f,.23f), new Color(.67f,.22f,.13f), new Color(.14f,.22f,.17f), 180f, true));
             currentLevel = campaign.First;
 
             // Six classroom nodes connected through the central hall (0).
@@ -146,10 +150,13 @@ namespace Pasillo14
         public readonly string Name;
         public readonly Color Sky;
         public readonly Color Light;
+        public readonly Color Floor;
+        public readonly Color Wall;
+        public readonly Color Accent;
         public readonly float TimeLimit;
         public readonly bool FinalBoss;
-        public Pasillo14Level(string name, Color sky, Color light, float timeLimit, bool finalBoss)
-        { Name = name; Sky = sky; Light = light; TimeLimit = timeLimit; FinalBoss = finalBoss; }
+        public Pasillo14Level(string name, Color sky, Color light, Color floor, Color wall, Color accent, float timeLimit, bool finalBoss)
+        { Name = name; Sky = sky; Light = light; Floor = floor; Wall = wall; Accent = accent; TimeLimit = timeLimit; FinalBoss = finalBoss; }
     }
 
     /// <summary>Binary search tree of completed scores.</summary>

@@ -15,6 +15,8 @@ Juego de sigilo y entregas hecho en Unity. El Estudiante busca libros en las aul
 3. Abre `Assets/Scenes/SampleScene.unity` y pulsa **Play**.
 4. En el menú elige **Iniciar juego**. La escuela se genera al comenzar la partida.
 
+Si ya tenías una carpeta antigua, no la abras pensando que se actualiza al cambiar GitHub. Cierra Unity, clona `main` en una carpeta nueva y agrega esa carpeta en Unity Hub. Sigue la guía [Abrir la versión actual en Unity](docs/ABRIR_VERSION_ACTUAL.md). El menú debe indicar la campaña de cuatro niveles; al completar las entregas de una jornada aparece una transición al siguiente ambiente.
+
 Si Unity vuelve a importar paquetes, espera a que termine antes de abrir la escena. Si aparece un error de compilación, revisa que el editor sea 6000.6.9f1 y que la restauración de paquetes haya terminado. No se necesita descargar música ni modelos externos.
 
 ## Controles
