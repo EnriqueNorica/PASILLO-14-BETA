@@ -14,7 +14,7 @@ La lista de otros integrantes y aportaciones por integrante queda **pendiente de
 - `main`: rama de entrega.
 - `feat/pasillo14-playable-prototype`: rama de trabajo del prototipo; se integró mediante el [PR #1](https://github.com/EnriqueNorica/PASILLO-14-BETA/pull/1), ya fusionado.
 - `codex/entrega-pasillo14`: campaña, mecánicas, estructuras del curso y documentación de esta entrega; se integró mediante el [PR #2](https://github.com/EnriqueNorica/PASILLO-14-BETA/pull/2), ya fusionado.
-- Los commits de objetos arrojables, impacto y aturdimiento aparecen en la rama `main` y en el historial de commits enlazado arriba.
+- `codex/visible-campaign-levels`: paletas distintas y mensajes claros de campaña; se integró con el [PR #3](https://github.com/EnriqueNorica/PASILLO-14-BETA/pull/3).\n- `codex/pause-during-transitions`: detiene al jugador y a La Profesora durante fundidos; se integró con el [PR #4](https://github.com/EnriqueNorica/PASILLO-14-BETA/pull/4).\n- Los commits de objetos arrojables, impacto y aturdimiento aparecen en la rama `main` y en el historial de commits enlazado arriba.
 
 ## Revisión de entrega
 
