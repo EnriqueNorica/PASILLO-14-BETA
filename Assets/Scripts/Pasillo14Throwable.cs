@@ -6,6 +6,7 @@ namespace Pasillo14
     [RequireComponent(typeof(CircleCollider2D))]
     public sealed class Pasillo14Throwable : MonoBehaviour
     {
+        public enum Kind { PaperBall, LimeBottle, BlueBottle }
         private const float ProjectileSpeed = 10f;
         private const float ProjectileLifetime = 2.2f;
 
@@ -16,17 +17,20 @@ namespace Pasillo14
         private float lifetime;
         private Vector3 startPosition;
         private float phase;
+        private Kind kind;
 
-        public void InitializePickup(Pasillo14Game owner)
+        public void InitializePickup(Pasillo14Game owner, Kind itemKind)
         {
             game = owner;
+            kind = itemKind;
             startPosition = transform.position;
             phase = Random.Range(0f, Mathf.PI * 2f);
         }
 
-        public void InitializeProjectile(Pasillo14Game owner, Vector2 direction, Collider2D? playerCollider)
+        public void InitializeProjectile(Pasillo14Game owner, Vector2 direction, Collider2D? playerCollider, Kind itemKind)
         {
             game = owner;
+            kind = itemKind;
             isProjectile = true;
             lifetime = ProjectileLifetime;
             var collider = GetComponent<Collider2D>();
@@ -69,7 +73,7 @@ namespace Pasillo14
                 if (other.GetComponent<Pasillo14Player>() != null)
                 {
                     spent = true;
-                    game?.AddThrowable();
+                    game?.AddThrowable(kind);
                     Destroy(gameObject);
                 }
                 return;

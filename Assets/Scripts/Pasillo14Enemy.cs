@@ -6,9 +6,9 @@ namespace Pasillo14
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class Pasillo14Enemy : MonoBehaviour
     {
-        private const float ViewDistance = 5.5f;
+        private const float ViewDistance = 4.8f;
         private const float ViewHalfAngle = 42f;
-        private const float MoveSpeed = 3.4f;
+        private const float MoveSpeed = 3.05f;
         private const float PatrolSpeed = 1.55f;
         private const float CatchDistance = 0.75f;
         private const float SearchDuration = 6f;
@@ -67,6 +67,19 @@ namespace Pasillo14
                 stunIndicator.SetActive(false);
             if (player == null || game == null)
                 return;
+            if (player.IsHidden)
+            {
+                chasing = false;
+                searchTimer = 0f;
+                return;
+            }
+
+            if (game.TryConsumeTeacherAlert(out Vector2 alertPosition))
+            {
+                chasing = true;
+                lastSeenPosition = alertPosition;
+                searchTimer = SearchDuration;
+            }
 
             Vector2 toPlayer = (Vector2)(player.transform.position - transform.position);
             if (toPlayer.magnitude <= CatchDistance)
@@ -145,7 +158,7 @@ namespace Pasillo14
             if (chasing && game != null)
             {
                 destination = game.GetPursuitWaypoint(current, lastSeenPosition);
-                speed = MoveSpeed;
+                speed = game.TeacherSpeed;
             }
             else
             {
@@ -168,7 +181,8 @@ namespace Pasillo14
 
         public void Stun(float duration = 5f)
         {
-            stunTimer = Mathf.Max(stunTimer, Mathf.Max(5f, duration));
+            // Repeated hits cannot stack or extend a stun beyond the five-second cap.
+            if (stunTimer <= 0f) stunTimer = Mathf.Clamp(duration, 0f, 5f);
             chasing = false;
             patrolWaitTimer = stunTimer;
             if (body != null)
