@@ -34,6 +34,7 @@ namespace Pasillo14
 
         public float StaminaFraction => stamina / MaxStamina;
         public bool IsSprinting => sprinting;
+        public Vector2 FacingDirection => moveInput.sqrMagnitude > 0.01f ? moveInput : (Vector2)transform.up;
 
         public void Initialize(Pasillo14Game owner, Rigidbody2D rigidbody)
         {
