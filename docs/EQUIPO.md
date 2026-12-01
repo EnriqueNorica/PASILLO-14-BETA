@@ -13,7 +13,7 @@ La lista de otros integrantes y aportaciones por integrante queda **pendiente de
 
 - `main`: rama de entrega.
 - `feat/pasillo14-playable-prototype`: rama de trabajo del prototipo; se integró mediante el [PR #1](https://github.com/EnriqueNorica/PASILLO-14-BETA/pull/1), ya fusionado.
-- `codex/entrega-pasillo14`: campaña, mecánicas, estructuras del curso y documentación de esta entrega; se propone integrar mediante el [PR #2](https://github.com/EnriqueNorica/PASILLO-14-BETA/pull/2).
+- `codex/entrega-pasillo14`: campaña, mecánicas, estructuras del curso y documentación de esta entrega; se integró mediante el [PR #2](https://github.com/EnriqueNorica/PASILLO-14-BETA/pull/2).
 - Los commits de objetos arrojables, impacto y aturdimiento aparecen en la rama `main` y en el historial de commits enlazado arriba.
 
 ## Revisión de entrega
